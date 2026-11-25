@@ -1,0 +1,79 @@
+import FormaleSystemeInLean.Lecture1
+
+variable {Sigma : Type v}
+
+def Word.pow (w : Word Sigma) : Nat -> Word Sigma
+  | .zero => []
+  | .succ n => w * w.pow n
+
+instance : NatPow (Word Sigma) where
+  pow L n := L.pow n
+
+theorem concat_from_mem (w : Word Sigma) (mem : σ ∈ w) : ∃ u v, w = u * (σ::v) := by
+  induction w with
+  | nil => contradiction
+  | cons a w ih =>
+    simp only [List.mem_cons] at mem
+    by_cases sig_eq : σ = a
+    . exists [], w; rw [concat_epsilon, sig_eq]
+    . simp_all only [false_or, forall_const]
+      rcases ih with ⟨u, v, w_eq⟩
+      exists (a::u), v
+      rw [w_eq]
+      rfl
+
+/-
+theorem first_power (L : Language Sigma) : L^1 = L := by
+  apply Set.ext
+  intro w
+  constructor
+  . intro w_mem
+    rcases w_mem with ⟨v, v_mem, u, u_mem, w_eq⟩
+    unfold Language.pow at u_mem
+    rcases u_mem
+    rw [epsilon_concat] at w_eq
+    subst w_eq
+    exact v_mem
+  . intro w_mem
+    exists w
+    constructor
+    . exact w_mem
+    . exists []
+      constructor
+      . unfold Language.pow
+        simp [Membership.mem]
+      . symm
+        apply epsilon_concat
+-/
+
+theorem Word.first_power (w : Word Sigma) : w^1 = w := by
+  change w^((0).succ) = w
+  change w * w^0 = w
+  change w * [] = w
+  rw [epsilon_concat]
+
+@[simp]
+theorem Language.pow_zero (L : Language Sigma) : L^0 = fun w => w = [] := rfl
+
+theorem Word.length_add (v w : Word Sigma) : (v*w).length = v.length + w.length := by
+  change (v++w).length = v.length + w.length
+  simp only [List.length_append]
+
+theorem cons_has_last (w : Word Sigma) : w ≠ [] ↔ ∃ w' σ, w = w'*[σ] := by
+  constructor
+  . intro neq
+    induction w with
+    | nil => contradiction
+    | cons a v ih =>
+      cases v with
+      | nil => exists [], a
+      | cons b x =>
+        specialize ih (by grind)
+        rcases ih with ⟨w', σ, eq⟩
+        rw [eq]
+        exists (a::w'), σ
+  . intro h
+    rcases h with ⟨w', σ, eq⟩
+    intro contra
+    rw [contra] at eq
+    cases w' <;> contradiction

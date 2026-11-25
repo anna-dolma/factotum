@@ -1,0 +1,15 @@
+name = "Factotum"
+version = "0.1.0"
+defaultTargets = ["factotum"]
+
+[[lean_lib]]
+name = "Factotum"
+
+[[lean_exe]]
+name = "factotum"
+root = "Main"
+
+[[require]]
+name = "FormaleSystemeInLean"
+git = "https://github.com/knowsys/Formale-Systeme-in-LEAN.git"
+rev = "main"
