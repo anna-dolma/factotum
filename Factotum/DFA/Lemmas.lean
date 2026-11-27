@@ -1,9 +1,9 @@
 import FormaleSystemeInLean.Lecture4
 import Factotum.LanguageLemmas
 
-namespace DFA
-
 variable {Q : Type u} {Sigma : Type v} [Fintype Q] [Fintype Sigma]
+
+namespace DFA
 
 theorem delta_word_concat {Q : Type u} {Sigma : Type v} [Fintype Q] [Fintype Sigma] (M : DFA Q Sigma) (v w : Word Sigma) (q r : Q) (dv_eq : M.δ_word q v = some r) : M.δ_word q (v*w) = M.δ_word r w := by
   induction v generalizing q with
@@ -96,5 +96,19 @@ theorem last_symbol_of_mem_prefixes [DecidableEq Q] (M : DFA Q Sigma) (q1 q2 : Q
       . exact Fintype.complete p
       . simp [dw_eq, δ_word] at this
         symm; assumption
+
+theorem delta_word_eq_some_of_prefix_of_mem (M : DFA Q Sigma) (u v w : Word Sigma) (q1 q2 : Q) (dw_eq : M.δ_word q1 w = some q2) (w_eq : w = u*v) : ∃ q, M.δ_word q1 u = some q := by
+  induction u generalizing q1 w with
+  | nil => exists q1
+  | cons a x ih =>
+    unfold δ_word at dw_eq
+    change w = a::(x*v) at w_eq
+    simp [w_eq, Option.bind_eq_some_iff] at dw_eq
+    rcases dw_eq with ⟨r, da_eq, dxv_eq⟩
+    specialize ih (x*v) r dxv_eq rfl
+    unfold δ_word
+    grind
+
+--theorem cons_mem_language_iff (M : DFA Q Sigma) (w : Word Sigma) (ne_nil : w ≠ []) : w ∈ M.Language ↔ ∃ v σ, w = v*[σ] ∧
 
 end DFA

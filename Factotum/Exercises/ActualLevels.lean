@@ -82,6 +82,23 @@ namespace FALevels
 #listInductive Q : q0,q1,q2,q3,q4,q5,q6,q7
 
 def M := DFA[Q; A; Delta: (q0,a,q1), (q1,a,q2), (q2,a,q3), (q3,a,q2), (q2,b,q4), (q4,a,q5), (q5,c,q6), (q6,c,q7), (q7,c,q6); q0: q0; F: q6]
+#eval M
+
+theorem delta_word_eq_of_mem_language (w : Word A) : w ∈ M.Language ↔ M.δ_word M.q0 w = some .q6 := by
+  constructor
+  . intro w_mem
+    simp only [Membership.mem, DFA.Language] at w_mem
+    rcases w_mem with ⟨qf, dw_eq, qf_mem⟩
+    change qf ∈ [.q6] at qf_mem
+    grind
+  . intro dw_eq
+    simp only [Membership.mem, DFA.Language]
+    exists .q6
+    constructor
+    . assumption
+    . change Q.q6 ∈ [.q6]
+      simp only [List.mem_cons, List.not_mem_nil, or_false]
+
 
 /-
 After you (hopefully) had some fun constructing a DFA, let's move on to some proofs!
@@ -105,6 +122,23 @@ theorem not_empty_of_mem_language (w : Word A) (w_mem : w ∈ M.Language) : w �
   rw [qf_mem] at dw_eq
   contradiction
 
+/- idee: δ(q0,w) = δ(q2,w) -/
+theorem concat_aa (w : Word A) (w_mem : w ∈ M.Language) : .a::.a::w ∈ M.Language := by
+  induction w with
+  | nil =>
+    /- das have-statement mit let definieren, sollte automatisch geintrot werden! -/
+    have := not_empty_of_mem_language [] w_mem
+    contradiction
+  | cons σ v ih =>
+    unfold DFA.Language at *
+    simp only [Membership.mem] at *
+    rcases w_mem with ⟨qf, dw_eq, qf_mem⟩
+    exists qf
+    constructor
+    .
+      sorry
+    . sorry
+
 theorem first_symbol_of_mem_language (w : Word A) (w_mem : w ∈ M.Language) : ∃ v, w = .a::v := by
   cases eq : w with
   | nil => exact absurd eq (not_empty_of_mem_language w w_mem)
@@ -119,8 +153,61 @@ theorem first_symbol_of_mem_language (w : Word A) (w_mem : w ∈ M.Language) : �
     | a => rfl
     | _ => contradiction
 
-/- für interaktiven lückenbeweis? -/
 theorem last_symbol_of_mem_language (w : Word A) (w_mem : w ∈ M.Language) : ∃ v, w = v*[.c] := by
+  have := not_empty_of_mem_language w w_mem
+  rw [cons_has_last] at this
+  rcases this with ⟨v,σ,w_eq⟩
+  cases σ with
+  | a =>
+
+    sorry
+  | b => sorry
+  | c => exists v
+
+theorem reaches_q2_of_mem (w : Word A) (w_mem : w ∈ M.Language) : ∃ u v, w = u*v ∧ M.δ_word M.q0 u = some .q2 := by
+  have := not_empty_of_mem_language w w_mem
+  rw [List.ne_nil_iff_exists_cons] at this
+  rcases this with ⟨σ, v, w_eq⟩
+  have aux := (delta_word_eq_of_mem_language w).mp w_mem
+  -- rw [delta_word_eq_of_mem_language] at w_mem
+  have := first_symbol_of_mem_language w w_mem
+  rcases this with ⟨w', w_eq'⟩
+  cases v with
+  | nil =>
+    simp only [w_eq, DFA.δ_word, Option.bind_fun_some] at aux
+    cases σ <;> contradiction
+  | cons x u =>
+    exists [σ,x], u
+    constructor
+    . assumption
+    . rw [DFA.delta_word_eq_some_iff]
+      exists .q1
+      constructor
+      . cases σ with
+        | a =>
+          decide
+        | _ =>
+          simp_all only [List.cons.injEq, reduceCtorEq, false_and]
+      . rw [DFA.delta_word_eq_some_iff]
+        exists .q2
+        --have sig_eq : σ = .a := by grind
+        have : ∀ z ≠ .a, M.δ .q1 z = none := by
+              intro z neq
+              cases z with
+              | a => contradiction
+              | _ => decide
+        constructor
+        . cases x with
+          | a => decide
+          | b =>
+            specialize this .b (by grind)
+
+            sorry
+          | c => sorry
+        . rfl
+
+/- für interaktiven lückenbeweis? -/
+theorem last_symbol_of_mem_language' (w : Word A) (w_mem : w ∈ M.Language) : ∃ v, w = v*[.c] := by
   cases eq : w with
   | nil =>
     false_or_by_contra

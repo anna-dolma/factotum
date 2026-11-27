@@ -77,3 +77,13 @@ theorem cons_has_last (w : Word Sigma) : w ≠ [] ↔ ∃ w' σ, w = w'*[σ] := 
     intro contra
     rw [contra] at eq
     cases w' <;> contradiction
+
+theorem Set.txe {α : Type u} (Y X : Set α) : X = Y -> ∀ e, e ∈ X ↔ e ∈ Y := by
+  intro eq; rw [eq]; simp only [implies_true]
+
+theorem language_neq_iff (L1 L2 : Language Sigma) : L1 ≠ L2 ↔ ¬(∀ w, w ∈ L1 ↔ w ∈ L2):= by
+  constructor
+  . intro neq mem_iff
+    exact absurd (Set.ext L1 L2 mem_iff) neq
+  . intro hw eq
+    simp only [eq, implies_true, not_true_eq_false] at hw

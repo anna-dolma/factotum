@@ -4,19 +4,12 @@ import Factotum.Basic
 import Factotum.TotalDFA.Lemmas
 import Factotum.TotalDFA.WordPath
 import Factotum.TestWords
+import Factotum.FAToString
 
 section Task2
 
--- Idee: spielerin auffordern, im editor mode Q und Sigma selbst zu definieren
--- (mit vorgegebenen namen), falls das geht
-inductive Sigma22 | a | b | c deriving DecidableEq, Repr
-#instFintype Sigma22 : a, b, c
-inductive Q22 | q0 | q1 | q2 | q3 | q4 | q5 | q6 | q7 | q8 | q9 | q10 | q11 | q12 deriving DecidableEq, Repr
-
-instance : Fintype Q22 where
-  elems := [.q0, .q1, .q2, .q3, .q4, .q5, .q6, .q7, .q8, .q9, .q10, .q11,.q12]
-  complete := by
-    intro z; cases z <;> decide
+#listInductive Sigma22 : a,b,c
+#listInductive Q22 : q0,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10,q11,q12
 
 def even_as : Language Sigma22 := s{w | ∃ n > 0, w = [.a]^(2*n)}
 def uneven_cs : Language Sigma22 := s{w | ∃ n, w = [.c]^(2*n+1)}
