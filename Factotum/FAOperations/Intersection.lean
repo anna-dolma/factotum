@@ -20,6 +20,7 @@ def TotalDFA.Intersection [DecidableEq Q1] [DecidableEq Q2] (M1 : TotalDFA Q1 Si
   q0 := (M1.q0,M2.q0)
   F := Fintype.elems.filter (fun p => p.fst ∈ M1.F && p.snd ∈ M2.F)
 
+
 theorem TotalDFA.delta_word_intersection [DecidableEq Q1] [DecidableEq Q2] (M1 : TotalDFA Q1 Sigma) (M2 : TotalDFA Q2 Sigma) (p1 p2 : Q1 × Q2) (w : Word Sigma) : (M1.Intersection M2).δ_word p1 w = p2 ↔ M1.δ_word p1.fst w = p2.fst ∧ M2.δ_word p1.snd w = p2.snd := by
   induction w generalizing p1 with
     | nil => unfold TotalDFA.δ_word at *; grind
@@ -65,4 +66,4 @@ theorem TotalDFA.intersection_eq_language_inter [DecidableEq Q1] [DecidableEq Q2
       constructor
       . simp; assumption
       . simp; assumption
-    exact aux2 this -- iiii've become so nuuuuuuuuumb
+    exact aux2 this -- iiii've become so nuuuuuuuuumb (https://www.youtube.com/watch?v=_C70vDkYvqk)
