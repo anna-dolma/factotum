@@ -159,7 +159,13 @@ theorem last_symbol_of_mem_language (w : Word A) (w_mem : w ∈ M.Language) : �
   rcases this with ⟨v,σ,w_eq⟩
   cases σ with
   | a =>
-
+    have := M.delta_word_eq_some_of_prefix_of_mem v [.a] w M.q0 .q6 ((delta_word_eq_of_mem_language w).mp w_mem) w_eq
+    rcases this with ⟨r, dv_eq⟩
+    unfold DFA.Language at w_mem
+    simp [Membership.mem] at w_mem
+    rcases w_mem with ⟨qf, dw_eq, qf_mem⟩
+    rw [w_eq] at dw_eq
+    have := M.delta_word_concat v [.a] M.q0 r dv_eq
     sorry
   | b => sorry
   | c => exists v

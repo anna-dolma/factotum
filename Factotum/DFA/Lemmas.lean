@@ -109,6 +109,6 @@ theorem delta_word_eq_some_of_prefix_of_mem (M : DFA Q Sigma) (u v w : Word Sigm
     unfold δ_word
     grind
 
---theorem cons_mem_language_iff (M : DFA Q Sigma) (w : Word Sigma) (ne_nil : w ≠ []) : w ∈ M.Language ↔ ∃ v σ, w = v*[σ] ∧
+--theorem cons_mem_language_iff (M : DFA Q Sigma) (w : Word Sigma) (ne_nil : w ≠ []) : w ∈ M.Language ↔ ∃ v σ, w = v*[σ] ∧ ∃ q, M.δ q σ ∈ M.F := by sorry
 
 end DFA
