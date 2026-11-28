@@ -122,8 +122,12 @@ theorem last_symbol_of_mem_language' (w : Word A) (w_mem : w ∈ M1.Language) : 
     cases eq : σ' with
     | c =>
       sorry
-    | _ =>
+    | a =>
+      have := DFA.delta_word_eq_some_of_prefix M1 w' [σ'] w M1.q0 qf dw_eq w_eq
+      rw [w_eq] at dw_eq
 
+      sorry
+    | b =>
       sorry
 
 section Hints

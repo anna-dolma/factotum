@@ -97,7 +97,7 @@ theorem last_symbol_of_mem_prefixes [DecidableEq Q] (M : DFA Q Sigma) (q1 q2 : Q
       . simp [dw_eq, δ_word] at this
         symm; assumption
 
-theorem delta_word_eq_some_of_prefix_of_mem (M : DFA Q Sigma) (u v w : Word Sigma) (q1 q2 : Q) (dw_eq : M.δ_word q1 w = some q2) (w_eq : w = u*v) : ∃ q, M.δ_word q1 u = some q := by
+theorem delta_word_eq_some_of_prefix (M : DFA Q Sigma) (u v w : Word Sigma) (q1 q2 : Q) (dw_eq : M.δ_word q1 w = some q2) (w_eq : w = u*v) : ∃ q, M.δ_word q1 u = some q := by
   induction u generalizing q1 w with
   | nil => exists q1
   | cons a x ih =>
