@@ -55,6 +55,15 @@ theorem Word.first_power (w : Word Sigma) : w^1 = w := by
 @[simp]
 theorem Language.pow_zero (L : Language Sigma) : L^0 = fun w => w = [] := rfl
 
+theorem Word.add_exp (w : Word Sigma) (n m : Nat) : (w^n) * w^m = w^(n+m) := by
+  induction n with
+  | zero => simp only [Nat.zero_add]; rfl
+  | succ n ih =>
+    change (w * w^n) * w^m = w^(n + 1 + m)
+    rw [Nat.add_comm n 1, Nat.add_assoc, Nat.add_comm]
+    change (w * w^n) * w^m = w * w^(n + m)
+    rw [mul_assoc, ih]
+
 theorem Word.length_add (v w : Word Sigma) : (v*w).length = v.length + w.length := by
   change (v++w).length = v.length + w.length
   simp only [List.length_append]

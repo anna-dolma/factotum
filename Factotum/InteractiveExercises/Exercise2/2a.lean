@@ -14,8 +14,7 @@ Task:
 3) complete the proofs
 
 If you are unsure how to construct a DFA, read the tutorial (Tutorial.lean)!
-Before attempting to fill the `sorry`s in the proofs, you should do the tactics tutorial (unless you already know lean).
-(TO DO)
+Before attempting to fill the `sorry`s in the proofs, you should read the tactics tutorial (unless you already know lean).
 -/
 
 /-
