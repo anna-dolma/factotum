@@ -89,18 +89,6 @@ example : [] ∉ M.Language := by
   rw [F_eq, ← dw_eq] at qf_mem
   contradiction
 
-theorem no_adjacent_final_states : ∀ qf σ, qf ∈ M.F -> ∃ qf', M.δ qf σ = some qf' ∧ qf' ∉ M.F := by
-  intro qf σ qf_mem
-  have F_eq : M.F = [.q1,.q2,.q4,.q6] := rfl
-  rw [F_eq] at qf_mem
-  simp at qf_mem
-  cases σ with
-  | i =>
-
-    sorry
-  | o =>
-    sorry
-
 example (v w : Word A) (w_mem : w ∈ M.Language) (σ : A) : w = v*[σ] -> v*[σ,σ] ∉ M.Language := by
   intro w_eq mem
   change v * ([σ] * [σ]) ∈ M.Language at mem
