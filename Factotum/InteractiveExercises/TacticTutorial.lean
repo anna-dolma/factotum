@@ -42,6 +42,11 @@ example (p q r : Bool) (hpq : p ↔ q) (hqr : q → r) : p → r := by
   rw [hpq]
   exact hqr
 
+/- sometimes you want to rewrite in the other direction (note that in `hpq` p and q are swapped) -/
+example (p q r : Bool) (hpq : q ↔ p) (hqr : q → r) : p → r := by
+  rw [← hpq]
+  exact hqr
+
 /-
 we can prove implications such as q → p where p and q are arbitrary propositions
 by assuming that q holds and then showing that p must be true.
