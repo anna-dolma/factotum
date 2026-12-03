@@ -52,6 +52,8 @@ theorem Word.first_power (w : Word Sigma) : w^1 = w := by
   change w * [] = w
   rw [epsilon_concat]
 
+theorem Word.pow_zero (w : Word Sigma) : w^0 = [] := rfl
+
 @[simp]
 theorem Language.pow_zero (L : Language Sigma) : L^0 = fun w => w = [] := rfl
 

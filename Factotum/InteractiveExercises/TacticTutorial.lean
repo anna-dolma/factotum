@@ -8,9 +8,8 @@ also consult the tactic reference at https://lean-lang.org/doc/reference/latest/
 
 /-
 to do:
-- rcases für komplexere hypothesen
+- rcases with exists
 - cases
-- constructor (konjunktion, disjunktion)
 - have
 - change
 - induction
@@ -114,3 +113,44 @@ example : ∀ n, n + 1 > n := by
   -/
   intro n
   simp only [gt_iff_lt, Nat.lt_add_one]
+
+/- `rcases` and `constructor` -/
+example (h : (p ∧ q) ∨ r) : (p ∨ r) ∧ (q ∨ r) := by
+  /-
+  hypothesis `h` is a disjunction of a conjunction and proposition `r`.
+  using `rcases` on a disjunction produces two goals because we need to handle both cases
+  (the one where `(p ∧ q)` is true and the one where `r` is true)
+  -/
+  rcases h with ⟨hp, hq⟩ | hr
+  . /-
+    since we already destructured the conjunction `(p ∧ q)` there are now two separate hypotheses.
+    the goal is a conjunction. so we need to prove both sides.
+    using `constructor` will split the goal again.
+    -/
+    constructor
+    . /-
+      now we can choose which side of the disjunction we want to prove.
+      because we have `hp`, we should choose left.
+      -/
+      left
+      assumption
+    . /-
+      this goal can be closed with the exact same tactic sequence as the previous one.
+      but you could also do it like this:
+      -/
+      apply Or.inl
+      exact hq
+  . /-
+    now we look at the case where `r` is true.
+    -/
+    constructor
+    . /-
+      you can probably guess what right does...
+      -/
+      right
+      assumption
+    . /-
+      again, there are multiple ways to prove this.
+      -/
+      apply Or.inr
+      exact hr
