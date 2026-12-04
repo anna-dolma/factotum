@@ -129,8 +129,82 @@ theorem last_symbol_of_mem_language' (w : Word A) (w_mem : w ∈ M1.Language) : 
     | b =>
       sorry
 
-section Hints
+/-
+this DFA does not recognize L₁ - but almost.
+-/
+def M2 : DFA Q A := DFA[Q; A;
+  Delta: (q0,a,q1), (q1,a,q2), (q2,a,q3), (q3,a,q0),
+  (q2,b,q4), (q4,a,q5), (q5,c,q6), (q6,c,q7), (q7,c,q6);
+  q0: q0; F: q6]
 
+def L1 : Language A := s{w | ∃ n m, n > 0 ∧ w = (([.a]^(2*n)) * [.b,.a]) * ([.c]^((2*m)+1))}
 
+/-
+fill in the gaps to prove that M3 does not recognize L1!
+-/
+example : M2.Language ≠ L1 := by
+  rw [language_neq_iff]
+  intro eq
 
-end Hints
+  /-
+  we assume that the language of M3 is equal to L1 to prove the theorem by contradiction.
+  to show that two sets are not equal, it suffices to find an element that is in one of the sets
+  but not in the other one.
+  -/
+  let example_word : Word A := sorry
+
+  have mem_L1 : example_word ∈ L1 := by sorry
+
+  have nmem_M2_lang : example_word ∉ M2.Language := by
+    /-
+    hints:
+    - if M2 does not accept your `example_word`, then `M2.δ_word M2.q0 example_word` should not be a final state of M2.
+    - M2 has only one final state
+    - you can look at hint #1 in the `further_hints` section
+    -/
+    unfold DFA.Language
+    rintro ⟨qf, dw_eq, qf_mem⟩
+    sorry
+
+  have mem_M2_lang := (eq example_word).mpr mem_L1
+
+  /- can you do the last step? (: -/
+  sorry
+
+/-
+only read this if you are stuck!
+-/
+section further_hints
+
+/-
+for M2.Language ≠ L1:
+hint #1:
+- you should choose an example_word such that M2.δ_word M2.q0 example_word ∉ M2.F
+- that means, either M2.δ_word M2.q0 example_word = none (and none ∉ M2.F) or
+  there is a state q, q ∉ M2.F and M2.δ_word M2.q0 example_word = some q
+- you can prove this with `have : M2.δ_word M2.q0 example_word = q := by decide`
+-/
+
+end further_hints
+
+section solutions
+
+/-
+example : M2.Language ≠ L1 := by
+  rw [language_neq_iff]
+  intro eq
+
+  have mem : [.a,.a,.a,.a,.b,.a,.c] ∈ L1 := by exists 2,0
+
+  have nmem : [.a,.a,.a,.a,.b,.b,.c] ∉ M2.Language := by
+    have : M2.δ_word M2.q0 [.a,.a,.a,.a,.b,.b,.c] = none := by decide
+    unfold DFA.Language
+    rintro ⟨qf, dw_eq, qf_mem⟩
+    contradiction
+
+  specialize eq [.a,.a,.a,.a,.b,.a,.c]
+
+  exact absurd (eq.mpr mem) nmem
+-/
+
+end solutions

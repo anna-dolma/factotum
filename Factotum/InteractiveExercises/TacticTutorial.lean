@@ -1,4 +1,6 @@
 import FormaleSystemeInLean.Set
+import Factotum.DFA.Elab
+import Factotum.LanguageLemmas
 
 /-
 examples & explanations for tactics needed to solve some of the exercises.
@@ -8,11 +10,9 @@ also consult the tactic reference at https://lean-lang.org/doc/reference/latest/
 
 /-
 to do:
-- rcases with exists
 - cases
 - have
-- change
-- induction
+- universal quantifiers in goals and hypotheses
 -/
 
 /-
@@ -154,3 +154,53 @@ example (h : (p ∧ q) ∨ r) : (p ∨ r) ∧ (q ∨ r) := by
       -/
       apply Or.inr
       exact hr
+
+/-
+the following two examples show how to work with the definition of DFA.Language (the language accepted by a DFA).
+the language of DFA M with states Q and alphabet Sigma is the set of words w where
+w ∈ M.Language ↔ ∃ qf, M.δ_word M.q0 w = some qf ∧ qf ∈ M.F
+
+this means: M accepts w iff there is a final state qf ∈ F that M reaches when reading w (starting at q0).
+
+we use the DFA M1 (refer to ConstructionTutorial.lean for details about the syntax used to construct finite automata)
+-/
+
+def M1 := DFA[Q : q0,q1; S : a,b; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1); q0: q0; F: q0]
+
+/-
+if your goal is to prove membership in the language of a DFA, you do not have to unfold the definition.
+to close an existential goal you need to provide a state using `exists`.
+in this example, lean is smart enough to "see" that `M1.δ_word M1.q0 w = some .q0 ∧ .q0 ∈ M.F`.
+in other cases you might have to prove that the specified state fulfills the conjunction.
+-/
+example : [.a,.a] ∈ M1.Language := by
+  exists .q0
+
+/-
+sometimes you have a hypothesis about a word being in the language of a DFA.
+this example shows how to destructure such hypotheses using `rcases`.
+-/
+example (w : Word S) (w_mem : w ∈ M1.Language) : M1.δ_word .q0 w = some .q0 := by
+  rcases w_mem with ⟨qf, dw_eq, qf_mem⟩
+  change qf ∈ [.q0] at qf_mem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at qf_mem
+  /-
+  `rwa` combines `rw` and `assumption`.
+  (one could also close the goal by `rw [qf_mem]; assumption`)
+  -/
+  rwa [qf_mem] at dw_eq
+
+/-
+`induction`
+-/
+theorem even_as_eq (n : Nat) : [S.a]^(2*n) = [.a,.a]^n := by
+  induction n with
+  | zero => rfl -- this works because for any word w, w^0 is defined as []
+  | succ n ih =>
+    /-
+    we want to use the induction hypothesis.
+    the `change` tactic can be used to write things differently when the result is definitionally equal to the original expression.
+    in this case, we know that 2*(n+1) = 2n + 2 and also [.a,.a]^(n+1) is defined to be [.a,.a] * [.a,.a]^n.
+    -/
+    change ([S.a,.a]) * [.a]^(2*n) = [.a,.a] * [.a,.a]^n
+    rw [ih]

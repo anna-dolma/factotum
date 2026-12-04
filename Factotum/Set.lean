@@ -1,4 +1,4 @@
-import AutomataNotation.Fintype
+import FormaleSystemeInLean.Fintype
 
 /-- If α is finite then Option α is finite as well. -/
 instance [T : Fintype α] : Fintype (Option α) where

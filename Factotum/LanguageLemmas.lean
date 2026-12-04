@@ -92,7 +92,7 @@ theorem cons_has_last (w : Word Sigma) : w ≠ [] ↔ ∃ w' σ, w = w'*[σ] := 
 theorem Set.txe {α : Type u} (Y X : Set α) : X = Y -> ∀ e, e ∈ X ↔ e ∈ Y := by
   intro eq; rw [eq]; simp only [implies_true]
 
-theorem language_neq_iff (L1 L2 : Language Sigma) : L1 ≠ L2 ↔ ¬(∀ w, w ∈ L1 ↔ w ∈ L2):= by
+theorem language_neq_iff (L1 L2 : Language Sigma) : L1 ≠ L2 ↔ ¬(∀ w, w ∈ L1 ↔ w ∈ L2) := by
   constructor
   . intro neq mem_iff
     exact absurd (Set.ext L1 L2 mem_iff) neq
