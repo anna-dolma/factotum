@@ -51,10 +51,10 @@ end TotalDFAExamples
 
 namespace NFAExamples
 
-def nfa2 := NFA[Q_: q0,q1,q2; Sigma_: a,b,c; Delta: (q0,a,q0), (q0,a,q2), (q0,b,q1), (q1,a,q1), (q1,c,q2); Q0: q0; F:]
+def nfa2 := NFA[Q_: q0,q1,q2; Sigma_: a,b,c; Delta: (q0,a,q0), (q0,a,q2), (q0,b,q1), (q1,a,q1), (q1,c,q2); Q0: q0,q1; F: q2,q0]
 
 def nfa3 := NFA[Q4: q0,q1,q2; A; Delta: (q0,a,q0), (q0,b,q1), (q1,a,q1), (q1,c,q2); Q0: q0; F: q2]
 
-#eval nfa2
+#eval nfa2.test_strings ["aaabc","bc","","baaaaac"]
 
 end NFAExamples

@@ -63,6 +63,21 @@ def DFA.test_strings [DecidableEq Q] [FromString Sigma] (M : DFA Q Sigma) (l : L
     M.test_words (words.attach.map (·.val.get (by grind)))
   else false
 
+def NFA.test_words [DecidableEq Q] (M : NFA Q Sigma) (l : List (Word Sigma)) : Bool :=
+  l.all (fun w => decide ((M.δ_word M.Q0 w).any (· ∈ M.F)))
+
+def NFA.test_sep_strings [DecidableEq Q] [FromString Sigma] (M : NFA Q Sigma) (l : List String) (sep : String) : Bool :=
+  let words := l.map fun w => (w.to_word Sigma sep)
+  if h : words.all (·.isSome) then
+    M.test_words (words.attach.map (·.val.get (by grind)))
+  else false
+
+def NFA.test_strings [DecidableEq Q] [FromString Sigma] (M : NFA Q Sigma) (l : List String) : Bool :=
+  let words := l.map (fun s => if s == "" then some [] else s.word_from_chars Sigma)
+  if h : words.all (·.isSome) then
+    M.test_words (words.attach.map (·.val.get (by grind)))
+  else false
+
 def TotalDFA.state_sequence (M : TotalDFA Q Sigma) (w : Word Sigma) : List Q :=
   let rec loop : Word Sigma -> Q -> List Q -> List Q
   | [], q, qs => q::qs
