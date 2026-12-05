@@ -1,4 +1,5 @@
 import Factotum.FunctionFromTriples
+import Lean
 
 def Set.from_list (l : List α) : Set α := fun a => a ∈ l
 
@@ -48,6 +49,49 @@ macro_rules
     `(instance : FromString $name where
         fromString := function_from_pairs [$[($l,.$r)],*])
 
+
+syntax (name := toString_cmd) "#instToString2"   ident : command
+syntax (name := fintype_cmd)  "#instFintype2"    ident : command
+
+open Lean Elab Term Command in
+@[command_elab toString_cmd]
+def elabFintype : CommandElab := fun stx =>
+  match stx with
+    | `(#instFintype2 $name) => do
+      let env ← getEnv
+      if let some (.inductInfo ind) := env.find? name.getId then
+
+        let cs := ind.ctors.toArray.map (mkIdent · )
+
+        let cmd ← `(instance : Fintype $name where
+              elems := [$[.$cs],*]
+              complete := by
+                intro z; cases z <;> decide)
+
+        elabCommand cmd
+      else
+        throwError s!"inductive type {name} not found in environment!"
+    | _ => throwUnsupportedSyntax
+
+open Lean Elab Term Command in
+@[command_elab toString_cmd]
+def elabToString: CommandElab := fun stx =>
+  match stx with
+    | `(#instToString2 $name) => do
+      let env ← getEnv
+      if let some (.inductInfo ind) := env.find? name.getId then
+
+        let ctors := ind.ctors.toArray
+        let ctor_names := ctors.map (fun c => mkIdent (Name.mkSimple (c.toString.takeEndWhile (· != '.')).toString))
+        let (l,r) := (ctor_names.zip (ctors.map fun c => Lean.Syntax.mkStrLit c.toString)).unzip
+
+        let cmd ← `(instance : ToString $name where
+          toString := (optional_function_from_pairs [$[(.$l,$r)],*]).get (by decide))
+
+        elabCommand cmd
+      else
+        throwError s!"inductive type {name} not found in environment!"
+    | _ => throwUnsupportedSyntax
 
 instance {α : Type u} [ToString α] : ToString (Option α) where
   toString O := match O with

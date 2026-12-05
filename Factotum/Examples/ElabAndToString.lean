@@ -22,15 +22,17 @@ def dfa3 := DFA[Q'': q0,q1,q2; A; Delta: (q0,a,q0), (q0,b,q1), (q1,a,q1), (q1,c,
 #eval dfa2
 #eval dfa1
 
-#eval dfa2.δ_word .q0 [.b,.c]
+#eval dfa1.δ_word .q0 [.b,.c]
 
-def mem_words := ["a.a.b.a.c","b.c","b.a.a.a.a.c"]
-def nmem_words := ["a.a.b.a","b.c","b.a.a.a.a.c"]
-def faulty_words := ["a.a.b.a.d","b.c","b.a.a.a.a.c"]
+def mem_words := ["aabac","bc","baaaac"]
+def sep_mem_words := ["a.b.a.c", "b.c"]
+def nmem_words := ["aaba","bc","baaaac",""]
+def faulty_words := ["aabad","bc","baaaac"]
 
-#eval dfa1.test_strings mem_words "."
-#eval dfa1.test_strings nmem_words "."
-#eval dfa1.test_strings faulty_words "."
+#eval dfa1.test_strings mem_words
+#eval dfa1.test_strings nmem_words
+#eval dfa1.test_strings faulty_words
+#eval dfa1.test_sep_strings sep_mem_words "."
 
 end DFAExamples
 

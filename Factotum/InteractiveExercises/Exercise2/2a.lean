@@ -101,6 +101,7 @@ theorem first_symbol_of_mem_language (w : Word A) (w_mem : w ∈ M1.Language) : 
 
 /-
 Every word in L1 ends with c. If M1 recognizes c, then every word in the language of M1 should also end with c.
+TO DO: this might depend too much on the student's solution
 -/
 theorem last_symbol_of_mem_language' (w : Word A) (w_mem : w ∈ M1.Language) : ∃ v, w = v*[.c] := by
   cases eq : w with
@@ -108,25 +109,34 @@ theorem last_symbol_of_mem_language' (w : Word A) (w_mem : w ∈ M1.Language) : 
     /- Remember the previous theorem? -/
     sorry
   | cons σ u =>
-    unfold DFA.Language at w_mem
-    simp only [Membership.mem] at w_mem
     rcases w_mem with ⟨qf, dw_eq, qf_mem⟩
     change qf ∈ M1.F at qf_mem
-    have := M1.last_symbol_of_mem_prefixes M1.q0 qf w (by grind) dw_eq
-    rcases this with ⟨w',σ', w_eq, mem_prfx⟩
-    have prfx_eq : M1.state_prefixes .q6 = [.c] := by sorry
+    have has_last := (cons_has_last w).mp (by grind)
+    rcases has_last with ⟨w', σ, w_eq⟩
     exists w'
     rw [← eq, w_eq]
-    suffices σ' = .c by grind
-    cases eq : σ' with
+    /-
+    now we know that w has a last symbol σ. we need to prove that σ is c.
+    -/
+    suffices σ = .c by grind
+    /-
+    we do a case distinction on σ. for a and b you should find a contradiction.
+    -/
+    cases eq : σ with
     | c =>
       sorry
     | a =>
-      have := DFA.delta_word_eq_some_of_prefix M1 w' [σ'] w M1.q0 qf dw_eq w_eq
+      have := DFA.delta_word_eq_some_of_prefix M1 w' [σ] w M1.q0 qf dw_eq w_eq
       rw [w_eq] at dw_eq
-
+      rcases this with ⟨r, dw'_eq⟩
+      have aux := M1.delta_word_concat w' [σ] M1.q0 r dw'_eq
+      simp [aux, DFA.δ_word] at dw_eq
+      /-
+      your DFA M1 should not have a transition with a to any final state.
+      -/
       sorry
     | b =>
+      /- this should be almost the same as the case for σ = a. -/
       sorry
 
 /-

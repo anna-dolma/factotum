@@ -10,6 +10,22 @@ def String.to_word (α : Type u) [FromString α] (s : String) (sep : String) : O
     opt_as.attach.map (·.val.get (by grind))
   else none
 
+def String.word_from_chars (α : Type u) [FromString α] (s : String) : Option (List α) :=
+  let rec loop : List Char -> List α -> Option (List α)
+  | [], l => some l
+  | c::cs, l => match FromString.fromString (α := α) c.toString with
+    | none => none
+    | some a => loop cs (l ++ [a])
+  loop s.chars.toList []
+
+def String.word_from_chars' {α : Type u} [inst : FromString α] (s : String) : Option (List α) :=
+  let rec loop : List Char -> List α -> Option (List α)
+  | [], l => some l
+  | c::cs, l => match inst.fromString (α := α) c.toString with
+    | none => none
+    | some a => loop cs (l ++ [a])
+  loop s.chars.toList []
+
 section
 
 variable {Q : Type u} {Sigma : Type v} [Fintype Q] [Fintype Sigma]
@@ -18,8 +34,14 @@ def TotalDFA.test_words [DecidableEq Q] (M : TotalDFA Q Sigma) (l : List (Word S
   l.all (fun w => decide (M.δ_word M.q0 w ∈ M.F))
 
 /- if any words contains something that cannot be mapped to an element of Sigma, the test fails. -/
-def TotalDFA.test_strings [DecidableEq Q] [FromString Sigma] (M : TotalDFA Q Sigma) (l : List String) (sep : String) : Bool :=
+def TotalDFA.test_sep_strings [DecidableEq Q] [FromString Sigma] (M : TotalDFA Q Sigma) (l : List String) (sep : String) : Bool :=
   let words := l.map fun w => (w.to_word Sigma sep)
+  if h : words.all (·.isSome) then
+    M.test_words (words.attach.map (·.val.get (by grind)))
+  else false
+
+def TotalDFA.test_strings [DecidableEq Q] [FromString Sigma] (M : TotalDFA Q Sigma) (l : List String) : Bool :=
+  let words := l.map (fun s => if s == "" then some [] else s.word_from_chars Sigma)
   if h : words.all (·.isSome) then
     M.test_words (words.attach.map (·.val.get (by grind)))
   else false
@@ -29,8 +51,14 @@ def DFA.test_words [DecidableEq Q] (M : DFA Q Sigma) (l : List (Word Sigma)) : B
     if eq_some : (M.δ_word M.q0 w).isSome then (M.δ_word M.q0 w).get (by grind) ∈ M.F
     else false))
 
-def DFA.test_strings [DecidableEq Q] [FromString Sigma] (M : DFA Q Sigma) (l : List String) (sep : String) : Bool :=
+def DFA.test_sep_strings [DecidableEq Q] [FromString Sigma] (M : DFA Q Sigma) (l : List String) (sep : String) : Bool :=
   let words := l.map fun w => (w.to_word Sigma sep)
+  if h : words.all (·.isSome) then
+    M.test_words (words.attach.map (·.val.get (by grind)))
+  else false
+
+def DFA.test_strings [DecidableEq Q] [FromString Sigma] (M : DFA Q Sigma) (l : List String) : Bool :=
+  let words := l.map (fun s => if s == "" then some [] else s.word_from_chars Sigma)
   if h : words.all (·.isSome) then
     M.test_words (words.attach.map (·.val.get (by grind)))
   else false
