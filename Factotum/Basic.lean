@@ -5,7 +5,7 @@ def Set.from_list (l : List α) : Set α := fun a => a ∈ l
 
 /- Set Notation -/
 syntax "s{" term,* "}" : term
-syntax "s{" term "|" term "}" : term
+syntax "s{" ident "|" term "}" : term
 
 macro_rules
 | `(s{$[$e],*}) => `(Set.from_list [$[$e],*])
@@ -27,11 +27,12 @@ syntax "#instFromString" ident ":" ident,* : command
 
 macro_rules
 | `(⟪($q,$a,$p)⟫) => `(Prod.mk (Prod.mk .$q .$a) .$p)
-| `(#listInductive $name : $[$q],*) =>
-    `(inductive $name $[| $q:ident]* deriving DecidableEq, Inhabited, Repr
-      #instFintype $name : $[$q],*
-      #instToString $name : $[$q],*
-      #instFromString $name : $[$q],*)
+
+| `(#listInductive $name : $[$c],*) =>
+    `(inductive $name $[| $c:ident]* deriving DecidableEq, Inhabited, Repr
+      #instFintype $name : $[$c],*
+      #instToString $name : $[$c],*
+      #instFromString $name : $[$c],*)
 
 | `(#instFintype $name : $[$c],*) =>
     `(instance : Fintype $name where

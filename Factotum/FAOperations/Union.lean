@@ -47,22 +47,32 @@ theorem TotalDFA.union_delta_word_eq_right (M1 : TotalDFA Q1 Sigma) (M2 : TotalD
     specialize ih (Sum.inr (M2.δ (q1.getRight hr) a)) rfl
     assumption
 
+--theorem TotalDFA.union_delta_word_eq_left' (M1 : TotalDFA Q1 Sigma) (M2 : TotalDFA Q2 Sigma) (q1 q2 : Q1) (w : Word Sigma) : M1.δ_word q1 w = q2 ↔ (Sum.inl q2) ∈ (M1.Union M2).δ_word [(Sum.inl q1)] w := by sorry
+
+theorem TotalDFA.start_isLeft_of_result (M1 : TotalDFA Q1 Sigma) (M2 : TotalDFA Q2 Sigma) (q2 : Q1) (R : List (Q1 ⊕ Q2)) (w : Word Sigma) : (Sum.inl q2) ∈ (M1.Union M2).δ_word R w ↔ ∃ q1, (Sum.inl q1) ∈ R ∧ M1.δ_word q1 w = q2 := by
+  induction w generalizing R with
+  | nil =>
+    unfold δ_word NFA.δ_word; grind
+  | cons a v ih =>
+    unfold δ_word NFA.δ_word
+    specialize ih (List.flatMap (fun x => (M1.Union M2).δ x a) R)
+
+    sorry
+
 theorem TotalDFA.union_language_eq (M1 : TotalDFA Q1 Sigma) (M2 : TotalDFA Q2 Sigma) : (M1.Union M2).Language = M1.to_NFA.Language ∪ M2.to_NFA.Language := by
   apply Set.ext
   intro w
   constructor
   . rw [acc_run_iff_δ_word_contains_final]
     rintro ⟨qf, ⟨mem_dw, mem_F⟩⟩
-    cases w with
-    | nil =>
-      unfold NFA.δ_word at mem_dw
-      simp only [Union, List.mem_cons, List.not_mem_nil, or_false, List.mem_append, List.mem_map] at mem_dw mem_F
-      rcases mem_dw with inl | inr
-      . left
-        rw [acc_run_iff_δ_word_contains_final]
+    simp [Union] at mem_F
+    rcases mem_F with inl | inr
+    . left
+      have := union_delta_word_eq_left M1 M2 (Sum.inl M1.q0) qf w (by grind)
+      rcases inl with ⟨qf1, qf1_mem, qf_eq⟩
+      rw [totalDFA_NFA_lang_eq]
+      unfold TotalDFA.Language
 
-        sorry
-      . sorry
-    | cons a v =>
       sorry
+    . sorry
   . sorry
