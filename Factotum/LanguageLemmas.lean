@@ -98,3 +98,8 @@ theorem language_neq_iff (L1 L2 : Language Sigma) : L1 ≠ L2 ↔ ¬(∀ w, w �
     exact absurd (Set.ext L1 L2 mem_iff) neq
   . intro hw eq
     simp only [eq, implies_true, not_true_eq_false] at hw
+
+theorem Set.ext_iff {α : Type u} (Y X : Set α) : X = Y ↔ (∀ a, a ∈ X ↔ a ∈ Y) := by
+  constructor
+  . apply txe
+  . apply ext
