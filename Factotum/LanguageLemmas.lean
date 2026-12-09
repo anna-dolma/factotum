@@ -103,3 +103,13 @@ theorem Set.ext_iff {α : Type u} (Y X : Set α) : X = Y ↔ (∀ a, a ∈ X ↔
   constructor
   . apply txe
   . apply ext
+
+theorem Language.mem_complement_iff (L : Language Sigma) (w : Word Sigma) : w ∈ L.complement ↔ w ∉ L := by
+  unfold complement sigma_star
+  constructor
+  . rintro ⟨mem, nmem⟩
+    assumption
+  . intro nmem
+    constructor
+    . simp only [Membership.mem]
+    . assumption

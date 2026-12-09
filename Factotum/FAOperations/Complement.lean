@@ -1,6 +1,5 @@
 import FormaleSystemeInLean.Lecture4
 
--- tODO: beispiel warum die sprache davon nicht das komplement der sprache des dfa ist!!
 def DFA.Complement {Q : Type u} {Sigma : Type v} [Fintype Q] [Fintype Sigma] [DecidableEq Q] (M : DFA Q Sigma) : DFA Q Sigma where
 δ := M.δ
 q0 := M.q0
