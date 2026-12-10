@@ -11,8 +11,10 @@ also consult the tactic reference at https://lean-lang.org/doc/reference/latest/
 /-
 to do:
 - cases
-- have
-- universal quantifiers in goals and hypotheses
+- universal quantifiers in goals
+- .mp, .mpr (z.b mit have)
+- rw [...] at h
+- let
 -/
 
 /-
@@ -204,3 +206,31 @@ theorem even_as_eq (n : Nat) : [S.a]^(2*n) = [.a,.a]^n := by
     -/
     change ([S.a,.a]) * [.a]^(2*n) = [.a,.a] * [.a,.a]^n
     rw [ih]
+
+/-
+`specialize`
+-/
+example (p : Nat -> Prop) (h : ∀ (n : Nat), p n) : p 42 := by
+  specialize h 42
+  assumption
+
+/- you can use the two directions of `iff`-hypotheses with `.mp` and `.mpr` -/
+example (h : p ↔ q) (hp : p) : q := by
+  /-
+  h means that p → q and q → p.
+  so hp implies q.
+  -/
+  exact h.mp hp
+
+/- the other direction works similarly. -/
+example (h : p ↔ q) (hq : q) : p := by
+  exact h.mpr hq
+
+/-
+`have` can be used to prove auxiliary results within a proof.
+-/
+example {p q r : Prop} (h : p ↔ q) (hrq : r → q) (hr : r) : p := by
+  have hq : q := by
+    exact hrq hr
+
+  exact h.mpr hq

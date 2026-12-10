@@ -150,14 +150,14 @@ def M2 : DFA Q A := DFA[Q; A;
 def L1 : Language A := s{w | ∃ n m, n > 0 ∧ w = (([.a]^(2*n)) * [.b,.a]) * ([.c]^((2*m)+1))}
 
 /-
-fill in the gaps to prove that M3 does not recognize L1!
+fill in the gaps to prove that M2 does not recognize L1!
 -/
 example : M2.Language ≠ L1 := by
   rw [language_neq_iff]
   intro eq
 
   /-
-  we assume that the language of M3 is equal to L1 to prove the theorem by contradiction.
+  we assume that the language of M2 is equal to L1 to prove the theorem by contradiction.
   to show that two sets are not equal, it suffices to find an element that is in one of the sets
   but not in the other one.
   -/
