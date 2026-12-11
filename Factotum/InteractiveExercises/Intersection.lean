@@ -89,61 +89,82 @@ def prod := M_a.Intersection M_b
 
 if you print M_a using `#eval`, you will notice that the state `none` has only
 transitions to itself. in the lecture this is called "Fangzustand".
-so for any σ, M_a.δ none σ = none.
-in the following theorems we will prove that
+for any σ, M_a.δ none σ = none. therefore, if M_a ends up in the state `none` while
+reading a word, it will stay there.
+
 -/
 theorem M_a_delta_word_none_eq_none (w : Word Z) : M_a.δ_word none w = none := by
   induction w with
-  | nil => rfl
+  | nil =>
+    /- hint: look at the definition of `DFA.δ_word`! -/
+    sorry
   | cons σ v ih =>
-    unfold TotalDFA.δ_word
-    have : M_a.δ none σ = none := by
-      cases σ <;> decide
-    rwa [this]
+    /- start by unfolding the definition of `DFA.δ_word` -/
 
-/- und dann das hier mit MEHR LÜCKEN *_* -/
+    have aux : M_a.δ none σ = none := by
+      cases σ <;> decide
+
+    /- now use `aux` and `ih` to finish the proof! -/
+    sorry
+
+/-
+what we just proved about M_a also holds for M_b.
+the proof should be very similar. can you do finish it by yourself this time? (:
+-/
 theorem M_b_delta_word_none_eq_none (w : Word Z) : M_b.δ_word none w = none := by
-  induction w with
-  | nil => rfl
-  | cons σ v ih =>
-    unfold TotalDFA.δ_word
-    have : M_b.δ none σ = none := by
-      cases σ <;> decide
-    rwa [this]
+  sorry
 
+/- let's prove that M_a recognizes the language {a}*! -/
 theorem M_a_language_eq : M_a.Language = L_a := by
-  unfold TotalDFA.Language L_a
+  unfold L_a
   apply Set.ext
   intro w
+  /- to show that two sets are equal, we need to prove inclusion in two directions. -/
   constructor
-  . intro w_mem
+  . /- if w is in the language of M_a, then there must be a natural number n such that w = a^n. -/
+    intro w_mem
+    /- we will prove this by induction on w -/
     induction w with
-    | nil => exists 0
-    | cons x v ih =>
-      unfold TotalDFA.δ_word at w_mem
+    | nil =>
+      /- which exponent produces the empty word? (: -/
+      sorry
+    | cons σ v ih =>
+      /-
+      now we have induction hypothesis `ih` and we also know that σ*v ∈ M_a.Language.
+      -/
+      unfold TotalDFA.Language TotalDFA.δ_word at w_mem
       simp only [Membership.mem] at w_mem
-      cases x with
+      /-
+      we do a case distinction on σ.
+      -/
+      cases σ with
       | a =>
-        have : M_a.δ M_a.q0 .a = M_a.q0 := by decide
-        simp [this] at w_mem
-        have v_mem : v ∈ M_a.Language := by
-          unfold TotalDFA.Language
-          simp [Membership.mem]; assumption
+        /-
+        if σ = a, then δ(q0,σ) = q0. but then δ(q0,σ*v) = δ(δ(q0,σ),v) = δ(q0,v).
+        this implies v ∈ M_a.Language and enables us to use `ih`.
+        -/
+        have da_eq : M_a.δ M_a.q0 .a = M_a.q0 := by decide
+        simp only [da_eq] at w_mem
+        have v_mem : v ∈ M_a.Language := by assumption
         specialize ih v_mem
-        simp only [Membership.mem] at ih
         rcases ih with ⟨n, v_eq⟩
-        exists n+1
-        rw [v_eq]
-        rfl
+        /-
+        if v = a^n, then what is the right exponent for a*v? can you find it and finish the proof?
+        -/
+        sorry
       | b =>
-        have : M_a.δ M_a.q0 Z.b = none := by decide
-        rw [this, M_a_delta_word_none_eq_none] at w_mem
-        contradiction
+        /- if σ = b, then σ * v cannot be accepted by M_a. -/
+        have aux : M_a.δ M_a.q0 Z.b = none := by decide
+        /-
+        use `aux` and `M_a_delta_word_none_eq_none`.
+        then you should be able to close the goal by `contradiction`.
+        -/
+        sorry
   . rintro ⟨n, w_eq⟩
     induction n generalizing w with
     | zero =>
       change w = [] at w_eq
-      unfold TotalDFA.δ_word
+      unfold TotalDFA.Language TotalDFA.δ_word
       simp only [w_eq, M_a, Membership.mem]
       change some Q.q0 ∈ [some .q0]
       simp only [List.mem_singleton]
@@ -152,48 +173,22 @@ theorem M_a_language_eq : M_a.Language = L_a := by
       specialize ih ([.a]^n) rfl
       rwa [w_eq]
 
-theorem M_b_language_eq : M_b.Language = L_b := by
-  unfold TotalDFA.Language L_b
-  apply Set.ext
-  intro w
-  constructor
-  . intro w_mem
-    induction w with
-    | nil => exists 0
-    | cons x v ih =>
-      unfold TotalDFA.δ_word at w_mem
-      simp only [Membership.mem] at w_mem
-      cases x with
-      | b =>
-        have : M_b.δ M_b.q0 .b = M_a.q0 := by decide
-        simp [this] at w_mem
-        have v_mem : v ∈ M_b.Language := by
-          unfold TotalDFA.Language
-          simp [Membership.mem]; assumption
-        specialize ih v_mem
-        simp only [Membership.mem] at ih
-        rcases ih with ⟨n, v_eq⟩
-        exists n+1
-        rw [v_eq]
-        rfl
-      | a =>
-        have : M_b.δ M_b.q0 Z.a = none := by decide
-        rw [this, M_b_delta_word_none_eq_none] at w_mem
-        contradiction
-  . rintro ⟨n, w_eq⟩
-    induction n generalizing w with
-    | zero =>
-      change w = [] at w_eq
-      unfold TotalDFA.δ_word
-      simp only [w_eq, M_b, Membership.mem]
-      change some Q.q0 ∈ [some .q0]
-      simp only [List.mem_singleton]
-    | succ n ih =>
-      change w = .b :: [.b]^n at w_eq
-      specialize ih ([.b]^n) rfl
-      rwa [w_eq]
+/-
+after filling the `sorry`s in `M_a_language_eq`, can you prove that M_b accepts the language {b}*?
+M_b is almost the same DFA as M_a (only the transitions with a and b are switched) so the proof will be almost the same.
+-/
+theorem M_b_language_eq : M_b.Language = L_b := by sorry
 
-theorem prod_language_eq : prod.Language = L_a ∩ L_b := by
+/-
+now we can prove that the language accepted by the intersection of M_a and M_b is equal to the language containing only [].
+-/
+theorem prod_language_eq : prod.Language = fun w => w = [] := by
   unfold prod
-  rw [← M_a_language_eq, ← M_b_language_eq]
-  apply TotalDFA.intersection_eq_language_inter
+  /-
+  hints:
+  - use `intersection_epsilon` (proven earlier in this file)
+  - the language accepted by the intersection of two total DFAs is equal to the intersection of their languages
+  - `TotalDFA.intersection_eq_language_inter` is the corresponding theorem
+    (in `TheoremOverview.lean` there is an example how to use it)
+  -/
+  sorry
