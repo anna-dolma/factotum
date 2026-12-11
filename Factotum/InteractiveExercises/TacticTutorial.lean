@@ -12,7 +12,6 @@ also consult the tactic reference at https://lean-lang.org/doc/reference/latest/
 to do:
 - cases
 - universal quantifiers in goals
-- .mp, .mpr (z.b mit have)
 - rw [...] at h
 - let
 -/

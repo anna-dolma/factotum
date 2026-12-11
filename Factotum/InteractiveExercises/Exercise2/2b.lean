@@ -92,7 +92,7 @@ theorem delta_word_eq_of_mem_uneven_os (w : Word A) : w ∈ uneven_os -> M'.δ_w
     specialize ih ([.o]^(2*n+1)) rfl
 
     /-
-    now we know that reading the first part of w, [A.o]^(2*n + 1), M' ends up in q1.
+    by `ih` we know that reading the first part of w, [A.o]^(2*n + 1), M' ends up in q1.
     the remainder of w is [.o]^2 (which is the same as [.o,.o]).
     -/
     have aux2 := M'.delta_word_concat ([.o]^(2*n+1)) ([.o]^2) M'.q0 .q1 ih
@@ -124,6 +124,8 @@ example : [] ∉ M'.Language := by
   /- can you finish the proof? -/
   sorry
 
+/-
+das ist vllt. zu komplex für eine aufgabe
 example (v w : Word A) (w_mem : w ∈ M'.Language) (σ : A) : w = v*[σ] -> v*[σ,σ] ∉ M'.Language := by
   intro w_eq mem
   change v * ([σ] * [σ]) ∈ M'.Language at mem
@@ -143,6 +145,7 @@ example (v w : Word A) (w_mem : w ∈ M'.Language) (σ : A) : w = v*[σ] -> v*[�
     sorry
   | o =>
     sorry
+-/
 
 end exercises
 

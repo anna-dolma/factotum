@@ -71,7 +71,7 @@ recognizing the complement of M's language.
 #listInductive Q : q0,q1,q2
 #listInductive S : a,b,c
 
-def M := DFA[Q; S; Delta: (q0,a,q1),(q1,b,q2); q0: q0; F: q2]
+def M : DFA Q S := sorry-- DFA[Q; S; Delta: (q0,a,q1),(q1,b,q2); q0: q0; F: q2]
 
 /-
 you can print M and M.Complement using `#eval M` and `#eval M.Complement`!
