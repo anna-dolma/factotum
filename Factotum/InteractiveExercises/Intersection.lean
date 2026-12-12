@@ -160,16 +160,19 @@ theorem M_a_language_eq : M_a.Language = L_a := by
         then you should be able to close the goal by `contradiction`.
         -/
         sorry
-  . rintro ⟨n, w_eq⟩
+  . /- if w = a^n for some natural number n, then M_a accepts w. -/
+    /- `rintro` combines `rcases` and `intro` -/
+    rintro ⟨n, w_eq⟩
     induction n generalizing w with
     | zero =>
-      change w = [] at w_eq
-      unfold TotalDFA.Language TotalDFA.δ_word
-      simp only [w_eq, M_a, Membership.mem]
-      change some Q.q0 ∈ [some .q0]
-      simp only [List.mem_singleton]
+      rw [Word.pow_zero] at w_eq
+      rw [w_eq]
+      unfold TotalDFA.Language
+      /- since the only final state of M_a is `some .q0`, we can change the goal...-/
+      change M_a.δ_word M_a.q0 [] ∈ [some .q0]
+      rw [List.mem_singleton]
+      sorry
     | succ n ih =>
-      change w = .a :: [.a]^n at w_eq
       specialize ih ([.a]^n) rfl
       rwa [w_eq]
 

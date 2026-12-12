@@ -26,6 +26,14 @@ theorem NFA.delta_word_empty (nfa : NFA Q Sigma) (w : Word Sigma) : nfa.δ_word 
     unfold δ_word
     rwa [List.flatMap_nil]
 
+theorem NFA.delta_word_subset (nfa : NFA Q Sigma) (w : Word Sigma) (R R' : List Q) (sub : R' ⊆ R) (q : Q) : q ∈ nfa.δ_word R' w -> q ∈ nfa.δ_word R w := by
+  induction w generalizing R' R with
+  | nil =>
+    unfold NFA.δ_word; apply sub
+  | cons a v ih =>
+    unfold NFA.δ_word
+    grind
+
 theorem NFA.run_of_run (nfa : NFA Q Sigma) (w : Word Sigma) (a : Sigma) (q1 q2 q3 : Q) (q2_mem : q2 ∈ nfa.δ q1 a) (r : nfa.Run q1 q3 (a::w)) : ∃ (_: nfa.Run q2 q3 w), True := by
   cases w with
   | nil =>

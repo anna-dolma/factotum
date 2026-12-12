@@ -28,6 +28,9 @@ def DFA.toString {Q : Type u} {Sigma : Type v} [ToString Q] [ToString Sigma] [Tq
 instance {Q : Type u} {Sigma : Type v} [ToString Q] [ToString Sigma] [Tq : Fintype Q] [Ts : Fintype Sigma] : ToString (DFA Q Sigma) where
   toString M := M.toString
 
+instance {Q : Type u} {Sigma : Type v} [ToString Q] [ToString Sigma] [Tq : Fintype Q] [Ts : Fintype Sigma] : Repr (DFA Q Sigma) where
+  reprPrec M _ := M.toString.toFormat
+
 def NFA.toString {Q : Type u} {Sigma : Type v} [ToString Q] [ToString Sigma] [Tq : Fintype Q] [Ts : Fintype Sigma] (M : NFA Q Sigma) : String :=
   s!"⟨ Q = {Tq.elems.toString_curly}, Σ = {Ts.elems.toString_curly}, δ = {M.δ}, q0 = {M.Q0.toString_curly}, F = {M.F.toString_curly} ⟩"
 
