@@ -25,12 +25,12 @@ def M1 := DFA[Q : q0,q1; S : a,b; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1)
 Q and S are names for the types of the states and the alphabet of M1.
 
 In some exercises you will be asked to construct an automaton for an existing alphabet.
-You can do this by
+You can specify the states as in the example above and for the alphabet just insert its name:
 -/
 
 def M2 := DFA[Q': q0,q1; S; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1); q0: q0; F: q0]
 
-/- If the states and the alphabet already exist you can simply use their names: -/
+/- If both the states and the alphabet already exist you can simply use their names: -/
 
 def M3 := DFA[Q; S; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1); q0: q0; F: q0]
 
@@ -41,7 +41,7 @@ are not a functional relation. The following example will fail: (try uncommentin
 
 --def M4 := DFA[Q; S; Delta: (q0,a,q1),(q0,a,q0),(q0,b,q0),(q1,a,q0),(q1,b,q1); q0: q0; F: q0]
 
-/- In case you want to have a look at some automaton, use the #eval-command: -/
+/- In case you want to have a look at automata, use the #eval-command: -/
 #eval M1
 
 /-
@@ -55,13 +55,11 @@ and .b is short for S.b.
 
 /-
 Since writing down longer words as lists might be a bit tedious, there is another way
-to test DFAs. You can write words as strings
+to test DFAs. You can write words as strings and test DFAs (also TotalDFAs and NFAs) with a list of strings.
 -/
-#eval M1.test_sep_strings ["a.b","c.c.c"] "."
-#eval M1.test_sep_strings ["."] "." -- M1 accepts the empty word
-#eval M1.test_sep_strings ["a.a", "b.b.b.a.b.a","b.a.b.a"] "."
-#eval M1.test_sep_strings ["a_a"] "_" -- you can use any separator you want
-#eval M1.test_sep_strings ["aaa"] "a" -- well, not any separator...
+#eval M1.test_strings ["ab","ccc"] -- c is not in the alphabet of M1
+#eval M1.test_strings [""] -- M1 accepts the empty word
+#eval M1.test_strings ["aa", "bbbaba","baba"]
 
 end DFATutorial
 
