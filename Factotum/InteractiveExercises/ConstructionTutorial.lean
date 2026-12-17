@@ -25,7 +25,7 @@ def M1 := DFA[Q : q0,q1; S : a,b; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1)
 Q and S are names for the types of the states and the alphabet of M1.
 
 In some exercises you will be asked to construct an automaton for an existing alphabet.
-You can do this by 
+You can do this by
 -/
 
 def M2 := DFA[Q': q0,q1; S; Delta: (q0,a,q1),(q0,b,q0),(q1,a,q0),(q1,b,q1); q0: q0; F: q0]

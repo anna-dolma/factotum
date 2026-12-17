@@ -15,7 +15,7 @@ fun a q =>
   | none => none
   | some t => t.snd
 
-def function_from_pairs {α : Type u} {β : Type v} [BEq α] (l : List (α × β)) : α -> Option β :=
+def partial_function_from_pairs {α : Type u} {β : Type v} [BEq α] (l : List (α × β)) : α -> Option β :=
 fun a =>
   match l.find? (·.fst == a) with
   | none => none
@@ -26,7 +26,7 @@ def optional_function_from_pairs {α : Type u} {β : Type v} [DecidableEq α] [I
     fun a => (l.find? (·.fst == a)).get!.snd
   else none
 
-def nondet_delta_from_pairs {Q Sigma : Type u} [BEq Q] [BEq Sigma] (l : List ((Q × Sigma) × Q)) : Q -> Sigma -> List Q :=
+def nondet_function_from_pairs {Q Sigma : Type u} [BEq Q] [BEq Sigma] (l : List ((Q × Sigma) × Q)) : Q -> Sigma -> List Q :=
 fun a q => (l.filter ( ·.fst == (a, q))).map (fun t => t.snd)
 
 def to_triples {α : Type u} {β : Type v} {γ : Type w} [T1 : Fintype α] [T2 : Fintype β] (f : α -> β -> γ) : List (α × β × γ) :=

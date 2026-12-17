@@ -48,14 +48,6 @@ instance Finset.instDecidableEq [DecidableEq α] : DecidableEq (Finset α)
 
 instance [DecidableEq α] : DecidableEq (Powertype α) := Finset.instDecidableEq
 
-def Finset.toList {α : Type u} [DecidableEq α] [Fintype α] (X : Finset α) : List α :=
-  Fintype.elems.filter (· ∈ X)
-
-instance Finset.instToString {α : Type u} [ToString α] [DecidableEq α] [Fintype α] : ToString (Finset α) where
-  toString X := X.toList.toString
-
-instance {α : Type u} [ToString α] [DecidableEq α] [Fintype α] : ToString (Powertype α) := Finset.instToString
-
 def M := (M1.to_TotalDFA.Intersection M2.to_TotalDFA).Intersection M3.to_TotalDFA
 
 --#eval M1.to_TotalDFA.δ

@@ -48,7 +48,7 @@ macro_rules
 | `(#instFromString $name : $[$cs],*) =>
     let (l,r) := ((cs.map fun c => Lean.Syntax.mkStrLit c.getId.toString).zip cs).unzip
     `(instance : FromString $name where
-        fromString := function_from_pairs [$[($l,.$r)],*])
+        fromString := partial_function_from_pairs [$[($l,.$r)],*])
 
 
 syntax (name := toString_cmd) "#instToString2"   ident : command

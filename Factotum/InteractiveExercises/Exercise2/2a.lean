@@ -13,7 +13,7 @@ Task:
    and rejects words not contained in L₁ (optional: try some other examples! (^:)
 3) complete the proofs
 
-If you are unsure how to construct a DFA, read the tutorial (Tutorial.lean)!
+If you are unsure how to construct a DFA, read the tutorial (ConstructionTutorial.lean)!
 Before attempting to fill the `sorry`s in the proofs, you should read the tactics tutorial (unless you already know lean).
 -/
 
@@ -42,13 +42,6 @@ def not_L1_words : List String := ["a.b.a.c", "a.c.a.b", "a", "b", "c", "", "a.a
 /- uncomment these statements to test your DFA! -/
 --#eval M1.test_strings L1_words "."     -- should be `true`!
 --#eval M1.test_strings not_L1_words "." -- should be `false`!
-
-/-
-to do:
-theorems:
-- the only suffix allowed for words from M1.Language is cc (anything other than c gets rejected)
-  - for every state q of M1, if q has a transition to an accepting state then this transition has to be with c?
--/
 
 /-
 M does not recognize the empty word ε. When looking at a drawing of M's transition function,

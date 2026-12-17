@@ -12,7 +12,7 @@ only works when there are already DecidableEq & Fintype instances for Q and Sigm
 -/
 macro_rules
 | `(NFA[$q_name; $s_name; Delta: $[($a,$b,$c)],*; Q0: $[$Q0],*; F: $[$f],*]) =>
-    `( NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_delta_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*] )
+    `( NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_function_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*] )
 
 /-
 term elab for creating an NFA along with inductive types for Q and Sigma, including various typeclass instances
@@ -28,7 +28,7 @@ def elabNFA : TermElab := fun stx _ => do
         liftCommandElabM (elabCommand Q_cmd)
         liftCommandElabM (elabCommand S_cmd)
 
-        elabTerm (← `(NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_delta_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*])) none
+        elabTerm (← `(NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_function_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*])) none
     | _ => throwUnsupportedSyntax
 
 /-
@@ -43,5 +43,5 @@ def elabNFA2 : TermElab := fun stx _ => do
         let Q_cmd : Syntax.Command ← `(#listInductive $q_name : $[$q],*)
         liftCommandElabM (elabCommand Q_cmd)
 
-        elabTerm (← `(NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_delta_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*])) none
+        elabTerm (← `(NFA.mk (Q := $q_name) (Sigma := $s_name) (nondet_function_from_pairs [$[⟪($a,$b,$c)⟫],*]) [$[.$Q0],*] [$[.$f],*])) none
     | _ => throwUnsupportedSyntax

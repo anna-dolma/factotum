@@ -66,7 +66,7 @@ example (p q : Prop) (hp : p) : q → p := by
 
 /-
 `intro` and `apply`
-this example is a proof that the subset relation on sets is transitive.
+this example proves that the subset relation on sets is transitive.
 -/
 example (X Y Z : Set α) (hxy : X ⊆ Y) (hyz : Y ⊆ Z) : X ⊆ Z := by
   intro x x_mem
