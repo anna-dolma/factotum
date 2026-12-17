@@ -13,7 +13,7 @@ only works when there are already DecidableEq & Fintype instances for Q and Sigm
 -/
 macro_rules
 | `(TotalDFA[$q_name; $s_name; Delta: $[($a,$b,$c)],*; q0: $q0; F: $[$f],*]) =>
-    `( ((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[⟪($a,$b,$c)⟫],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)
+    `( ((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[Prod.mk (Prod.mk .$a .$b) .$c],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)
 
 /-
 term elab for creating a TotalDFA without previously defined states and alphabet
@@ -30,7 +30,7 @@ def elabTotalDFA : TermElab := fun stx _ => do
         liftCommandElabM (elabCommand Q_cmd)
         liftCommandElabM (elabCommand S_cmd)
 
-        elabTerm (← `(((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[⟪($a,$b,$c)⟫],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)) none
+        elabTerm (← `(((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[Prod.mk (Prod.mk .$a .$b) .$c],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)) none
     | _ => throwUnsupportedSyntax
 
 /-
@@ -45,9 +45,9 @@ def elabTotalDFA2 : TermElab := fun stx _ => do
         let Q_cmd : Syntax.Command ← `(#listInductive $q_name : $[$q],*)
         liftCommandElabM (elabCommand Q_cmd)
 
-        elabTerm (← `(((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[⟪($a,$b,$c)⟫],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)) none
+        elabTerm (← `(((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[Prod.mk (Prod.mk .$a .$b) .$c],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)) none
     | _ => throwUnsupportedSyntax
 
 macro_rules
 | `(tactic| totalDFA $q_name; $s_name; Delta: $[($a,$b,$c)],*; q0: $q0; F: $[$f],*) =>
-    `(tactic| exact ((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[⟪($a,$b,$c)⟫],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)
+    `(tactic| exact ((DFA.try_mk (Q := $q_name) (Sigma := $s_name) [$[Prod.mk (Prod.mk .$a .$b) .$c],*] .$q0 [$[.$f],*]).get (by decide)).to_totalDFA)
